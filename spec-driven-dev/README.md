@@ -13,7 +13,14 @@ A living reference on spec-driven development (SDD) for AI coding agents: what i
 index.html              main page
 assets/css/site.css     shared styles (use for every page)
 pages/                  sub-pages, added over time (copy the masthead and layout from index.html)
+notes/                  Markdown notes on related posts and articles (images in notes/images/)
 ```
+
+## Notes
+
+| Date | Note | Source |
+|---|---|---|
+| 2026-12-05 | [The 9 parts of an AI feature PRD](notes/ai-feature-prd.md) | LinkedIn post by Aman Goyal |
 
 ## Updating
 
