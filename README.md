@@ -7,10 +7,12 @@ Knowledge, tips, references and small POCs for working with AI coding agents: Cl
 
 ## POCs and explorations
 
+Newest first.
+
 | Project | Type | Status | Started | Summary |
 |---|---|---|---|---|
-| [spec-driven-dev](spec-driven-dev/) | Reference page (GitHub Pages) | v1.0 published | 2026-11-29 | What spec-driven development is, the workflow, and what Anthropic and OpenAI recommend. [README](spec-driven-dev/README.md) |
 | [claude-concepts](claude-concepts/) | Notes | Ongoing | 2026-12-05 | Q&A notes on Claude surfaces and sessions: where Claude runs, local vs cloud sessions. [Index](claude-concepts/README.md) |
+| [spec-driven-dev](spec-driven-dev/) | Reference page (GitHub Pages) | v1.0 published | 2026-11-29 | What spec-driven development is, the workflow, and what Anthropic and OpenAI recommend. [README](spec-driven-dev/README.md) |
 
 **Status values:** Idea · In progress · Published / Done · Ongoing (notes that keep growing) · Parked
 
@@ -31,5 +33,5 @@ claude-concepts/     numbered Q&A notes on Claude / Claude Code
 ## Adding a new POC
 
 1. Create a top-level folder with its own `README.md` (goal, setup, findings).
-2. Add a row to the table above with status and start date.
+2. Add a row at the **top** of the table above (newest first) with status and start date.
 3. If it has a web page, link it from `index.html`.
