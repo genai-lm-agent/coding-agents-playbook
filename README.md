@@ -1,27 +1,35 @@
-# Spec-Driven Development
+# Coding Agents Playbook
 
-A living reference on spec-driven development (SDD) for AI coding agents: what it is, how the workflow runs, and what Anthropic and OpenAI recommend.
+Knowledge, tips, references and small POCs for working with AI coding agents: Claude Code, Codex and friends.
 
-- **Page:** `index.html` (served with GitHub Pages)
 - **Author:** Manas Mukherjee
-- **First published:** 29 November 2026
+- **Last updated:** 5 December 2026
 
-## Structure
+## POCs and explorations
+
+| Project | Type | Status | Started | Summary |
+|---|---|---|---|---|
+| [spec-driven-dev](spec-driven-dev/) | Reference page (GitHub Pages) | v1.0 published | 2026-11-29 | What spec-driven development is, the workflow, and what Anthropic and OpenAI recommend. [README](spec-driven-dev/README.md) |
+| [claude-concepts](claude-concepts/) | Notes | Ongoing | 2026-12-05 | Q&A notes on Claude surfaces and sessions: where Claude runs, local vs cloud sessions. [Index](claude-concepts/README.md) |
+
+**Status values:** Idea · In progress · Published / Done · Ongoing (notes that keep growing) · Parked
+
+## Ideas / backlog
+
+- _Add ideas here before they become a folder._
+
+## Layout
 
 ```
-index.html              main page
-assets/css/site.css     shared styles (use for every page)
-pages/                  sub-pages, added over time (copy the masthead and layout from index.html)
-.nojekyll               serve files as-is (no Jekyll build)
+README.md            this tracker
+index.html           GitHub Pages landing page (links to each published page)
+.nojekyll            serve files as-is
+spec-driven-dev/     SDD reference page + its assets
+claude-concepts/     numbered Q&A notes on Claude / Claude Code
 ```
 
-## Updating
+## Adding a new POC
 
-1. Edit `index.html` or add a page under `pages/` that links `../assets/css/site.css`.
-2. Bump the version pill and **Last updated** date in the masthead.
-3. Add a row to the **Changelog** section.
-4. Add new sources to **References** and cite them inline as `[n]`.
-
-## Publishing
-
-Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
+1. Create a top-level folder with its own `README.md` (goal, setup, findings).
+2. Add a row to the table above with status and start date.
+3. If it has a web page, link it from `index.html`.

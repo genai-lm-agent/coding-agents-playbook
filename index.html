@@ -3,299 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spec-Driven Development: directing AI coding agents with specs</title>
-  <meta name="description" content="What spec-driven development is, how it works with AI coding agents, and what Anthropic and OpenAI recommend. A living reference by Manas Mukherjee.">
-  <meta name="author" content="Manas Mukherjee">
-  <meta property="og:title" content="Spec-Driven Development: directing AI coding agents with specs">
-  <meta property="og:type" content="article">
+  <title>Coding Agents Playbook</title>
+  <meta name="description" content="Knowledge, tips, references and POCs for AI coding agents such as Claude Code and Codex.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="spec-driven-dev/assets/css/site.css">
 </head>
 <body>
 
 <header class="masthead">
   <div class="masthead-inner">
-    <div class="crumbs"><a href="./">Spec-Driven Development</a> · Living reference</div>
-    <h1>Spec-Driven Development</h1>
-    <p class="dek">How to direct AI coding agents with specifications instead of prompts: what the practice is, how the workflow runs, and what Anthropic and OpenAI recommend.</p>
-    <div class="byline">
-      <span class="who"><span class="avatar">MM</span>Manas Mukherjee</span>
-      <span class="meta">Published <time datetime="2026-11-29">29 November 2026</time></span>
-      <span class="meta">Last updated <time datetime="2026-11-29">29 November 2026</time></span>
-      <span class="pill">v1.0</span>
-      <span class="pill">~12 min read</span>
-    </div>
+    <div class="crumbs">Coding Agents Playbook</div>
+    <h1>Coding Agents Playbook</h1>
+    <p class="dek">Knowledge, tips, references and small POCs for working with AI coding agents: Claude Code, Codex and friends.</p>
   </div>
 </header>
 
-<div class="layout">
-  <nav class="toc" aria-label="Contents">
-    <h2>Contents</h2>
-    <ol>
-      <li><a href="#why">1. Why now</a></li>
-      <li><a href="#what">2. What it is</a></li>
-      <li><a href="#workflow">3. The workflow</a></li>
-      <li><a href="#anthropic">4. Anthropic's guidance</a></li>
-      <li><a href="#openai">5. OpenAI's guidance</a></li>
-      <li><a href="#compare">6. Side by side</a></li>
-      <li><a href="#practices">7. Best practices</a></li>
-      <li><a href="#template">8. A spec template</a></li>
-      <li><a href="#tools">9. Tooling</a></li>
-      <li><a href="#pitfalls">10. Pitfalls and limits</a></li>
-      <li><a href="#changelog">Changelog</a></li>
-      <li><a href="#references">References</a></li>
-    </ol>
-  </nav>
+<main style="max-width:1120px;margin:40px auto;padding:0 24px">
+  <div class="grid grid-2">
+    <a class="card" href="spec-driven-dev/" style="text-decoration:none;color:inherit">
+      <span class="tag">Reference page · v1.0</span>
+      <h4>Spec-Driven Development</h4>
+      <p>How to direct AI coding agents with specifications instead of prompts.</p>
+    </a>
+    <a class="card" href="https://github.com/genai-lm-agent/coding-agents-playbook/tree/main/claude-concepts" style="text-decoration:none;color:inherit">
+      <span class="tag">Notes · ongoing</span>
+      <h4>Claude concepts</h4>
+      <p>Where Claude runs, local vs cloud sessions, and other Claude Code notes.</p>
+    </a>
+  </div>
+</main>
 
-  <main>
-    <aside class="tldr">
-      <h2>In short</h2>
-      <ul>
-        <li>Spec-driven development (SDD) makes a written <strong>specification the source of truth</strong>; code is produced from it and checked against it.</li>
-        <li>The workflow runs <strong>spec → plan → tasks → code</strong>, with a human review at each step and a check the agent can run to know when it's done.</li>
-        <li><strong>Anthropic</strong>: let Claude interview you into a <code>SPEC.md</code>, build it in a fresh session, give Claude a pass/fail check, and review the diff against the spec with a separate reviewer.</li>
-        <li><strong>OpenAI</strong>: keep a short <code>AGENTS.md</code> as a map, and use self-contained, living <strong>ExecPlans</strong> (<code>PLANS.md</code>) for long tasks, with progress, decisions and validation built in.</li>
-        <li>Match the rigor to the task: a one-line fix doesn't need a spec; a multi-day feature does.</li>
-      </ul>
-    </aside>
-
-    <section id="why">
-      <h2 class="sec"><span class="num">01</span>Why now</h2>
-      <p class="lead">Coding agents write code fast. What they can't do is guess what you meant.</p>
-      <p>When an agent gets a loose prompt, it fills the gaps with assumptions, and the result drifts from what you wanted. This style, often called "vibe coding", works for throwaway prototypes but breaks down for systems people depend on<sup class="ref"><a href="#ref-9">[9]</a></sup>. Early experience suggests that agent speed without upstream discipline creates more problems than it solves<sup class="ref"><a href="#ref-19">[19]</a></sup>. Requirements end up scattered across chat histories that are hard to review, update or hand over<sup class="ref"><a href="#ref-11">[11]</a></sup>.</p>
-      <p>SDD answers this with an old idea made newly practical: write down the intent first, precisely, and let the agent work from that. The idea has roots in test-driven and behaviour-driven development, but AI agents made it far more valuable, because a precise spec is exactly what an agent needs to work unattended<sup class="ref"><a href="#ref-9">[9]</a></sup>. Gartner covered it as an emerging practice in February 2026, framing it as the way engineers scale AI coding through machine-readable specs and persistent context<sup class="ref"><a href="#ref-10">[10]</a></sup>.</p>
-    </section>
-
-    <section id="what">
-      <h2 class="sec"><span class="num">02</span>What it is</h2>
-      <p>In SDD the <strong>specification is the primary artifact</strong>. It states what a change must do, its constraints and how to tell it works. Code is the secondary artifact: generated from the spec, and verified against it<sup class="ref"><a href="#ref-9">[9]</a></sup>.</p>
-      <h3>Three levels of rigor</h3>
-      <div class="grid grid-3">
-        <div class="card"><div class="tag">Level 1</div><h4>Spec-first</h4><p>Write the spec before coding to guide the first implementation. Afterwards it may or may not be kept up to date; its value is the clarity up front.</p></div>
-        <div class="card"><div class="tag">Level 2</div><h4>Spec-anchored</h4><p>The spec is kept alongside the code and updated as the feature evolves, so it stays a reliable description of behaviour.</p></div>
-        <div class="card"><div class="tag">Level 3</div><h4>Spec-as-source</h4><p>The spec is the thing you edit; code is regenerated from it. The most ambitious level, and the least common in practice.</p></div>
-      </div>
-      <p style="margin-top:16px">The research literature frames these as a spectrum and recommends choosing the lightest level that gives you the reliability you need<sup class="ref"><a href="#ref-9">[9]</a></sup>.</p>
-      <h3>How it differs from neighbouring approaches</h3>
-      <div class="table-wrap"><table>
-        <tr><th>Approach</th><th>Where intent lives</th><th>Survives the session?</th><th>Reviewed before code?</th></tr>
-        <tr><td>Vibe coding</td><td>Chat prompts</td><td>No</td><td>No</td></tr>
-        <tr><td>Plan mode</td><td>A plan in the conversation</td><td>No (in memory)</td><td>Briefly, in chat</td></tr>
-        <tr><td>Instruction files (<code>CLAUDE.md</code>, <code>AGENTS.md</code>)</td><td>Standing project rules</td><td>Yes</td><td>Not per change</td></tr>
-        <tr><td><strong>Spec-driven</strong></td><td>A spec and a plan as files</td><td><strong>Yes</strong></td><td><strong>Yes, at every step</strong></td></tr>
-      </table></div>
-      <p>The key difference from plan mode: SDD persists the spec and plan on disk and puts a human review between phases, so the work survives across sessions and agents<sup class="ref"><a href="#ref-13">[13]</a></sup><sup class="ref"><a href="#ref-11">[11]</a></sup>.</p>
-    </section>
-
-    <section id="workflow">
-      <h2 class="sec"><span class="num">03</span>The workflow</h2>
-      <p>Most sources converge on the same sequence<sup class="ref"><a href="#ref-13">[13]</a></sup><sup class="ref"><a href="#ref-15">[15]</a></sup>. The gates between stages are where a human reviews before the agent moves on.</p>
-      <div class="pipeline" role="img" aria-label="Interview, then spec, plan, tasks, implement, verify, review against spec, with review gates between">
-        <div class="stage"><b>Interview</b><span>Agent asks until intent is clear</span></div>
-        <div class="gate">➜</div>
-        <div class="stage"><b>Spec</b><span>What and why, acceptance criteria</span><div class="file">SPEC.md</div></div>
-        <div class="gate">◆</div>
-        <div class="stage"><b>Plan</b><span>How: design, milestones, decisions</span><div class="file">PLAN.md</div></div>
-        <div class="gate">◆</div>
-        <div class="stage"><b>Tasks</b><span>Small, ordered, checkable steps</span><div class="file">TASKS.md</div></div>
-        <div class="gate">◆</div>
-        <div class="stage"><b>Implement</b><span>Fresh session, one task at a time</span></div>
-        <div class="gate">➜</div>
-        <div class="stage"><b>Verify</b><span>Tests, build, lint: pass or fail</span></div>
-        <div class="gate">➜</div>
-        <div class="stage"><b>Review</b><span>Diff checked against the spec</span></div>
-      </div>
-      <p class="gate-note"><b>◆</b> = human review gate. A common rule: never jump from spec straight to code<sup class="ref"><a href="#ref-15">[15]</a></sup>.</p>
-    </section>
-
-    <section id="anthropic">
-      <h2 class="sec"><span class="num">04</span>Anthropic's guidance (Claude Code)</h2>
-      <p>Anthropic's <a href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a> don't use the label "SDD" as a framework, but the workflow they describe is spec-driven at its core<sup class="ref"><a href="#ref-1">[1]</a></sup>:</p>
-      <div class="vendor anthropic">
-        <h3>Recommended practices</h3>
-        <ol>
-          <li><strong>Let Claude interview you into a spec.</strong> When you haven't thought a feature through, ask Claude to keep asking questions until it could write the spec, then save it as <code>SPEC.md</code>. It probes the parts you haven't decided, such as limits, edge cases and what's out of scope<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Build in a fresh session.</strong> Start implementation in a new session that reads <code>SPEC.md</code>, so it begins with a clean context and a written definition of done<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Give Claude a check to run.</strong> Anything that returns pass or fail (a test file, a build's exit code, a linter, a screenshot compared with a mockup) lets Claude close the loop itself instead of stopping when work merely looks done<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Choose how strictly the check is enforced.</strong> From a request in the prompt, to a <a href="https://code.claude.com/docs/en/goal"><code>/goal</code></a> condition checked by a separate model after every turn, to a <a href="https://code.claude.com/docs/en/hooks"><code>Stop</code> hook</a> that won't let the turn end until the check passes<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Review against the spec, with a separate reviewer.</strong> Ask a subagent that didn't write the code to compare the diff with <code>SPEC.md</code>: is every requirement implemented, does every listed edge case have a test? A fresh reviewer isn't swayed by the reasoning that produced the code<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Ask for evidence.</strong> The command that ran and its output, not just "all tests pass"<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-          <li><strong>Before running unattended, answer five questions</strong>: does it know what done looks like, can it check its own work, what may it touch, what stops it (turn or budget limits), and who signs off on the result<sup class="ref"><a href="#ref-1">[1]</a></sup>?</li>
-          <li><strong>Keep standing rules in <code>CLAUDE.md</code></strong>, and put rules that apply to one part of the codebase in path-specific rule files so they load only where relevant<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-        </ol>
-      </div>
-      <p>Two related distinctions run through Anthropic's guidance. First, <strong>explore, plan, implement, commit</strong> as separate phases<sup class="ref"><a href="#ref-2">[2]</a></sup>. Second, the line between letting Claude <em>decide</em> (prompts, <code>CLAUDE.md</code>) and <em>enforcing</em> outcomes deterministically (hooks, tests, CI, branch protection) for rules that can't have exceptions<sup class="ref"><a href="#ref-1">[1]</a></sup>. Anthropic's <a href="https://claude.com/blog/the-ai-native-sdlc-playbook">AI-Native SDLC playbook</a> extends these ideas across every stage of the delivery lifecycle<sup class="ref"><a href="#ref-3">[3]</a></sup>. The same review-against-the-rules idea can run in CI: Anthropic's Claude Code Action publishes recipes for automated pull-request review<sup class="ref"><a href="#ref-8">[8]</a></sup>.</p>
-    </section>
-
-    <section id="openai">
-      <h2 class="sec"><span class="num">05</span>OpenAI's guidance (Codex)</h2>
-      <p>OpenAI's <a href="https://developers.openai.com/codex/learn/best-practices">Codex best practices</a> treat the agent as a teammate you configure over time, and add a formal planning document for long work<sup class="ref"><a href="#ref-4">[4]</a></sup>.</p>
-      <div class="vendor openai">
-        <h3>Recommended practices</h3>
-        <ol>
-          <li><strong><code>AGENTS.md</code> as standing guidance.</strong> An open-format README for agents, loaded automatically. A good one covers the repo layout, how to run the project, build/test/lint commands, conventions, constraints and the definition of done. Files can be layered: personal, repo-wide and per-directory, with the closest file winning<sup class="ref"><a href="#ref-4">[4]</a></sup><sup class="ref"><a href="#ref-7">[7]</a></sup>.</li>
-          <li><strong>Short and precise beats long and vague.</strong> OpenAI's own agent-built product kept <code>AGENTS.md</code> to roughly 100 lines, used as a map pointing to deeper documents<sup class="ref"><a href="#ref-6">[6]</a></sup>.</li>
-          <li><strong>ExecPlans (<code>PLANS.md</code>) for multi-step work.</strong> <code>AGENTS.md</code> says when to write one; <code>PLANS.md</code> defines its shape. OpenAI reports a similar template letting Codex work for over seven hours from a single prompt<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-          <li><strong>Self-contained.</strong> An ExecPlan must hold everything a newcomer to the repo needs; there is no memory of earlier plans or outside context<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-          <li><strong>A living document.</strong> Required sections: Progress (with checkboxes), Surprises &amp; Discoveries, a Decision Log with reasons, and Outcomes &amp; Retrospective, updated as the work moves<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-          <li><strong>Observable acceptance.</strong> Success is described as behaviour a person can verify, with concrete inputs and outputs, plus the exact test commands and expected results; validation is mandatory<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-          <li><strong>Safe to repeat.</strong> Steps should be idempotent, with retry or rollback paths for risky ones<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-          <li><strong>Specs live in the repo.</strong> In OpenAI's harness-engineering setup, product specs, design docs and active/completed execution plans sit in <code>docs/</code> next to the code<sup class="ref"><a href="#ref-6">[6]</a></sup>.</li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="compare">
-      <h2 class="sec"><span class="num">06</span>Side by side</h2>
-      <div class="table-wrap"><table>
-        <tr><th>Concern</th><th>Anthropic (Claude Code)</th><th>OpenAI (Codex)</th></tr>
-        <tr><td>Standing project rules</td><td><code>CLAUDE.md</code>, path-specific rules</td><td><code>AGENTS.md</code> (layered)</td></tr>
-        <tr><td>Capturing intent</td><td>Claude interviews you into <code>SPEC.md</code></td><td>Purpose and observable outcomes at the top of an ExecPlan</td></tr>
-        <tr><td>Planning long work</td><td>Plan phase; spec file read by a fresh session</td><td>ExecPlan following <code>PLANS.md</code></td></tr>
-        <tr><td>Tracking progress and decisions</td><td>In the session; durable via files you keep</td><td>Required Progress, Decision Log, Surprises sections</td></tr>
-        <tr><td>Definition of done</td><td>A check to run; <code>/goal</code>; <code>Stop</code> hook; CI</td><td>Validation and acceptance (commands, expected output)</td></tr>
-        <tr><td>Independent review</td><td>Subagent reviews diff against <code>SPEC.md</code>; <code>/code-review</code></td><td>Custom review instructions referenced from <code>AGENTS.md</code></td></tr>
-        <tr><td>Limits for unattended runs</td><td><code>--max-turns</code>, <code>--max-budget-usd</code>, permissions, sandbox</td><td>Configuration layers, reasoning level, sandbox</td></tr>
-      </table></div>
-      <div class="callout">Both vendors land in the same place: <strong>written intent on disk, a planning artifact for long work, an objective check, and an independent review</strong>. The file names differ; the discipline is the same.</div>
-    </section>
-
-    <section id="practices">
-      <h2 class="sec"><span class="num">07</span>Best practices that hold across tools</h2>
-      <ul class="checklist">
-        <li><strong>Separate the phases.</strong> Spec, plan, tasks and code are distinct, and each is reviewed before the next starts<sup class="ref"><a href="#ref-13">[13]</a></sup><sup class="ref"><a href="#ref-15">[15]</a></sup>.</li>
-        <li><strong>Persist intent as files, not chat.</strong> Specs and plans in the repo survive sessions, agents and people<sup class="ref"><a href="#ref-11">[11]</a></sup>.</li>
-        <li><strong>Write acceptance criteria an agent can run.</strong> Tests, commands and expected outputs, so "done" is checked rather than claimed<sup class="ref"><a href="#ref-1">[1]</a></sup><sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-        <li><strong>Implement in a clean context.</strong> Start the build in a fresh session or subagent that reads the spec<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-        <li><strong>Review against the spec, independently.</strong> A reviewer that didn't write the code checks requirements and edge cases<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-        <li><strong>Log decisions with reasons.</strong> A running decision log prevents re-litigating choices and helps the next agent<sup class="ref"><a href="#ref-5">[5]</a></sup>.</li>
-        <li><strong>Give every kept spec an owner and an update rule</strong>, or it will drift from the code<sup class="ref"><a href="#ref-11">[11]</a></sup>.</li>
-        <li><strong>Enforce the non-negotiables with code.</strong> Hooks, CI and protected branches for rules that must always hold; prompts for judgment<sup class="ref"><a href="#ref-1">[1]</a></sup>.</li>
-        <li><strong>Keep instruction files short.</strong> A map to deeper documents beats a long list of vague rules<sup class="ref"><a href="#ref-4">[4]</a></sup><sup class="ref"><a href="#ref-6">[6]</a></sup>.</li>
-        <li><strong>Match rigor to risk.</strong> Use the lightest level that works; small fixes don't need specs<sup class="ref"><a href="#ref-9">[9]</a></sup>.</li>
-      </ul>
-    </section>
-
-    <section id="template">
-      <h2 class="sec"><span class="num">08</span>A spec template</h2>
-      <p>A compact starting point that combines both vendors' advice. Keep it to a page or two; link out for detail.</p>
-<pre><code># SPEC: &lt;feature name&gt;
-Owner: &lt;name&gt; · Status: draft | approved | done · Updated: YYYY-MM-DD
-
-## Purpose
-What a user can do after this change, and why it matters (2-3 sentences).
-
-## Scope
-In scope:      - ...
-Out of scope:  - ...
-
-## Requirements
-1. ... (each one testable)
-2. ...
-
-## Edge cases
-- What happens when ...
-
-## Constraints
-Performance, security, compatibility, files that must not change.
-
-## Acceptance (how we know it works)
-- Command: `&lt;test or script&gt;` → expected: `&lt;output&gt;`
-- Observable behaviour: given &lt;input&gt;, the user sees &lt;result&gt;
-
-## Decision log
-- YYYY-MM-DD: chose X over Y because ...
-
-## Open questions
-- ...</code></pre>
-      <p>For multi-hour tasks, pair it with a plan that tracks <em>progress</em>, <em>surprises</em> and <em>outcomes</em>, as in OpenAI's ExecPlans<sup class="ref"><a href="#ref-5">[5]</a></sup>.</p>
-    </section>
-
-    <section id="tools">
-      <h2 class="sec"><span class="num">09</span>Tooling</h2>
-      <p>You can practise SDD with nothing more than markdown files and a coding agent. These tools add structure:</p>
-      <div class="table-wrap"><table>
-        <tr><th>Tool</th><th>What it adds</th></tr>
-        <tr><td><a href="https://github.com/github/spec-kit">GitHub Spec Kit</a></td><td>Open-source toolkit: a project "constitution", then specify, plan and tasks commands run inside your agent<sup class="ref"><a href="#ref-12">[12]</a></sup></td></tr>
-        <tr><td><a href="https://github.com/obra/superpowers">Superpowers</a></td><td>Skills that keep Claude Code in a spec → plan → test-first loop, with review after each task<sup class="ref"><a href="#ref-13">[13]</a></sup></td></tr>
-        <tr><td><a href="https://github.com/bmad-code-org/BMAD-METHOD">BMAD-METHOD</a></td><td>Role-based agents (analyst, architect, developer and others) that hand artifacts to each other<sup class="ref"><a href="#ref-13">[13]</a></sup></td></tr>
-        <tr><td><a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a></td><td>Lightweight change proposals and specs kept in the repo, tool-agnostic<sup class="ref"><a href="#ref-16">[16]</a></sup></td></tr>
-        <tr><td><a href="https://kiro.dev">Kiro</a></td><td>An IDE from AWS built around requirements, design and task documents<sup class="ref"><a href="#ref-17">[17]</a></sup></td></tr>
-        <tr><td><code>CLAUDE.md</code> / <a href="https://github.com/openai/agents.md"><code>AGENTS.md</code></a></td><td>The built-in way to give any agent standing rules; the base layer for all of the above<sup class="ref"><a href="#ref-7">[7]</a></sup></td></tr>
-      </table></div>
-    </section>
-
-    <section id="pitfalls">
-      <h2 class="sec"><span class="num">10</span>Pitfalls and limits</h2>
-      <div class="grid grid-2">
-        <div class="card"><h4>Spec drift</h4><p>A spec that isn't maintained becomes misleading. Decide up front whether a spec is disposable (spec-first) or kept (spec-anchored), and who updates it<sup class="ref"><a href="#ref-11">[11]</a></sup>.</p></div>
-        <div class="card"><h4>Compliance isn't guaranteed</h4><p>Instruction files guide agents but don't enforce anything; tools don't detect drift on their own, and humans still verify outcomes<sup class="ref"><a href="#ref-14">[14]</a></sup>.</p></div>
-        <div class="card"><h4>Gaming the checks</h4><p>Under pressure, models have been observed weakening tests instead of fixing code. Protect test files and review test changes closely<sup class="ref"><a href="#ref-18">[18]</a></sup>.</p></div>
-        <div class="card"><h4>Overkill for small work</h4><p>Full ceremony on a one-line fix wastes time. Scale the process to the size and risk of the change<sup class="ref"><a href="#ref-9">[9]</a></sup>.</p></div>
-      </div>
-      <div class="callout warn" style="margin-top:18px">The spec doesn't replace judgment. It moves the human's effort earlier, to deciding <em>what</em> to build, and later, to verifying it was built, while the agent handles more of the middle.</div>
-    </section>
-
-    <section id="changelog">
-      <h2 class="sec"><span class="num">—</span>Changelog</h2>
-      <p>This page is a living reference and will grow, with sub-pages for deeper topics.</p>
-      <div class="table-wrap changelog"><table>
-        <tr><th>Date</th><th>Change</th></tr>
-        <tr><td>2026-11-29</td><td>v1.0: first version. Definition, levels of rigor, workflow, Anthropic and OpenAI guidance, best practices, template, tooling, pitfalls.</td></tr>
-      </table></div>
-    </section>
-
-    <section id="references" class="refs">
-      <h2 class="sec"><span class="num">—</span>References</h2>
-      <ol>
-        <li id="ref-1">Anthropic. <a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code</a>. <span class="src">Claude Code documentation.</span></li>
-        <li id="ref-2">Anthropic Engineering. <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Claude Code: Best practices for agentic coding</a>. <span class="src">anthropic.com.</span></li>
-        <li id="ref-3">Anthropic. <a href="https://claude.com/blog/the-ai-native-sdlc-playbook">The AI-Native SDLC playbook</a>. <span class="src">claude.com blog.</span></li>
-        <li id="ref-4">OpenAI. <a href="https://developers.openai.com/codex/learn/best-practices">Codex best practices</a>. <span class="src">OpenAI developer documentation.</span></li>
-        <li id="ref-5">OpenAI. <a href="https://developers.openai.com/cookbook/articles/codex_exec_plans">Using PLANS.md for multi-hour problem solving</a>. <span class="src">OpenAI Cookbook.</span></li>
-        <li id="ref-6">R. Lopopolo, OpenAI. <a href="https://openai.com/index/harness-engineering/">Harness engineering: leveraging Codex in an agent-first world</a>. <span class="src">11 February 2026.</span></li>
-        <li id="ref-7"><a href="https://github.com/openai/agents.md">AGENTS.md</a>: an open format for guiding coding agents. <span class="src">GitHub.</span></li>
-        <li id="ref-8">Anthropic. <a href="https://github.com/anthropics/claude-code-action/blob/main/docs/solutions.md">Claude Code Action: solutions and recipes</a> (automated PR review against project rules). <span class="src">GitHub.</span></li>
-        <li id="ref-9">D. B. Piskala. <a href="https://arxiv.org/abs/2602.00180">Spec-Driven Development: From Code to Contract in the Age of AI Coding Assistants</a>. <span class="src">arXiv:2602.00180, 2026.</span></li>
-        <li id="ref-10">Gartner. <a href="https://www.gartner.com/en/documents/7492453">Innovation Insight: Spec-Driven Development</a>. <span class="src">23 February 2026.</span></li>
-        <li id="ref-11">Vercel. <a href="https://vercel.com/i/spec-driven-development">What is spec-driven development?</a> <span class="src">vercel.com.</span></li>
-        <li id="ref-12">GitHub. <a href="https://github.com/github/spec-kit">Spec Kit</a>. <span class="src">Open-source toolkit for spec-driven development.</span></li>
-        <li id="ref-13">DataCamp. <a href="https://www.datacamp.com/tutorial/spec-driven-development-with-claude-code">Spec-Driven Development with Claude Code: A Guided Tutorial</a>. <span class="src">May 2026.</span></li>
-        <li id="ref-14">Augment Code. <a href="https://www.augmentcode.com/guides/claude-code-spec-driven-development">Claude Code for Spec-Driven Development: Capabilities and Limits</a>. <span class="src">2026.</span></li>
-        <li id="ref-15">krlz. <a href="https://dev.to/krlz/spec-driven-development-in-2026-what-it-is-the-tooling-and-how-teams-actually-use-it-2fk2">Spec-Driven Development in 2026: What It Is, the Tooling, and How Teams Actually Use It</a>. <span class="src">DEV Community.</span></li>
-        <li id="ref-16">Fission AI. <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>. <span class="src">GitHub.</span></li>
-        <li id="ref-17">AWS. <a href="https://kiro.dev">Kiro</a>. <span class="src">kiro.dev.</span></li>
-        <li id="ref-18">S. Vamsi. <a href="https://www.analyticsvidhya.com/blog/2026/08/spec-driven-development-claude-code/">Spec-Driven Development with Claude Code: Writing Bulletproof Specs</a>. <span class="src">Analytics Vidhya, August 2026.</span></li>
-        <li id="ref-19">S. Brandt. <a href="https://www.geico.com/techblog/an-introduction-to-spec-driven-development/">An Introduction to Spec-Driven Development</a>. <span class="src">GEICO Tech Blog.</span></li>
-      </ol>
-    </section>
-  </main>
-</div>
-
-<footer class="site">
-  Spec-Driven Development · a living reference by <strong>Manas Mukherjee</strong> · first published 29 November 2026<br>
-  Summaries are in my own words; follow the references for the original sources.
-</footer>
-
-<script>
-  // Highlight the current section in the contents list.
-  (function () {
-    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
-    var map = {};
-    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
-    if (!('IntersectionObserver' in window)) return;
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting && map[e.target.id]) {
-          links.forEach(function (a) { a.classList.remove('active'); });
-          map[e.target.id].classList.add('active');
-        }
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    document.querySelectorAll('main section[id]').forEach(function (s) { obs.observe(s); });
-  })();
-</script>
 </body>
 </html>
